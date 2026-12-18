@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tổng Hợp Minh Chứng Điểm Rèn Luyện</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-hover: #1e429f;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --danger: #dc2626;
+      --success: #059669;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+    header.app-header {
+      background: var(--card); border-radius: 12px; padding: 18px 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px;
+    }
+    header.app-header h1 { margin: 0; font-size: 20px; color: var(--primary); }
+    header.app-header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn:hover { background: #f9fafb; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; font-family: "Segoe UI", Arial, sans-serif; }
+    .card { background: var(--card); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 768px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    .field input, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; }
+    .field textarea { resize: vertical; min-height: 60px; }
+    .evidence-box { border: 1px dashed #9ca3af; border-radius: 10px; padding: 12px; background: #f9fafb; margin-top: 12px; }
+    .evidence-preview { margin-top: 10px; max-width: 100%; max-height: 260px; border: 1px solid var(--border); border-radius: 6px; display: block; }
+    .badge { display: inline-block; background: #e0e7ff; color: #1e40af; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .badge-sort { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .hint-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .preview-actions { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    /* Crop modal */
+    .crop-backdrop {
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.72);
+      z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .crop-backdrop.open { display: flex; }
+    .crop-modal {
+      background: #fff; border-radius: 12px; width: 100%; max-width: 900px;
+      max-height: 92vh; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.28);
+    }
+    .crop-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .crop-header h3 { margin: 0; font-size: 15px; }
+    .crop-body {
+      padding: 14px 18px; overflow: auto; flex: 1; background: #111827;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .crop-stage {
+      position: relative; display: inline-block; max-width: 100%; user-select: none; touch-action: none;
+    }
+    .crop-stage img {
+      display: block; max-width: 100%; max-height: 62vh; width: auto; height: auto; pointer-events: none;
+    }
+    .crop-box {
+      position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.52);
+      cursor: move; touch-action: none;
+    }
+    .crop-handle {
+      position: absolute; width: 14px; height: 14px; background: var(--primary);
+      border: 2px solid #fff; border-radius: 2px; right: -7px; bottom: -7px; cursor: nwse-resize;
+    }
+    .crop-footer {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: #f9fafb;
+    }
+
+    /* Format PDF chuẩn A4 ngang - Times New Roman */
+    .preview-sheet { background: #fff; padding: 28px 34px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); font-family: "Times New Roman", Times, Georgia, serif; color: #000; }
+    .student-box { border: 1px solid #000; padding: 4px 8px; margin-bottom: 28px; font-size: 15px; line-height: 1.3; color: #000; background: #fff; }
+    .student-box .label { font-weight: 700; }
+    table.report-table { width: 100%; border-collapse: collapse; font-family: "Times New Roman", Times, Georgia, serif; font-size: 14px; line-height: 1.25; color: #000; background: #fff; table-layout: fixed; }
+    table.report-table th, table.report-table td { border: 1px solid #000; padding: 5px 7px; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; }
+    table.report-table th { background: #fff; color: #000; text-align: center; font-weight: 700; font-size: 14px; }
+    table.report-table th.col-muc, table.report-table td.col-muc { width: 5.5%; text-align: center; font-style: italic; }
+    table.report-table th.col-ten, table.report-table td.col-ten { width: 11.5%; font-style: italic; font-weight: 400; }
+    table.report-table td.col-ten .activity-name { font-weight: 700; font-style: italic; }
+    table.report-table td.col-ten .club-name { font-weight: 400; font-style: italic; }
+    table.report-table th.col-vaitro, table.report-table td.col-vaitro { width: 10%; font-weight: 700; }
+    table.report-table th.col-anh, table.report-table td.col-anh { width: 54%; text-align: center; vertical-align: middle; }
+    table.report-table th.col-link, table.report-table td.col-link { width: 19%; }
+    table.report-table td.col-anh img { max-width: 100%; max-height: 280px; width: auto; height: auto; display: block; margin: 0 auto; }
+    table.report-table td.col-link a, table.report-table td.col-link .fake-link { color: #0563C1; text-decoration: underline; text-transform: uppercase; }
+    table.report-table td.col-link .stt-line { color: #000; font-weight: 700; margin-top: 3px; }
+    .row-actions { margin-top: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
+
+    @page { size: A4 landscape; margin: 12mm 14mm; }
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .preview-sheet { box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+      table.report-table tr { break-inside: avoid; page-break-inside: avoid; }
+      table.report-table thead { display: table-header-group; }
+      table.report-table td.col-link a, table.report-table td.col-link .fake-link { color: #0563C1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header no-print">
+      <div>
+        <h1>Tổng Hợp Minh Chứng Điểm Rèn Luyện</h1>
+        <p>A4 Ngang · Times New Roman · Hoạt động đậm, CLB in thường · Tải/dán ảnh & cắt gọn trực tiếp</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="btnExportJson">Export JSON</button>
+        <button class="btn" id="btnImportJson">Import JSON</button>
+        <input type="file" id="importJsonInput" accept=".json" hidden />
+        <button class="btn btn-primary" onclick="window.print()">Xuất PDF / In (A4 Ngang)</button>
+        <button class="btn btn-danger" id="btnClearAll">Xóa tất cả</button>
+      </div>
+    </header>
+
+    <section class="card no-print">
+      <h2>1. Thông tin cá nhân</h2>
+      <div class="grid-4" style="grid-template-columns: repeat(5, 1fr);">
+        <div class="field"><label>Họ và tên</label><input type="text" id="stName" placeholder="VD: Mã Minh Thành" /></div>
+        <div class="field"><label>MSSV</label><input type="text" id="stMssv" placeholder="VD: 511236423" /></div>
+        <div class="field"><label>Lớp</label><input type="text" id="stClass" placeholder="VD: D23" /></div>
+        <div class="field"><label>Tổ</label><input type="text" id="stGroup" placeholder="VD: 31" /></div>
+        <div class="field"><label>Ngày sinh</label><input type="text" id="stDob" placeholder="VD: 01042005" /></div>
+      </div>
+      <div class="grid-2" style="margin-top:12px;align-items:end;">
+        <div class="field">
+          <label>Tên file xuất (cấu trúc: Tổ-mssv-tên-lớp-ngaysinh)</label>
+          <input type="text" id="exportFileName" placeholder="31-511236423-Mã Minh Thành-D23-01042005" />
+          <div class="hint-note">Tự cập nhật theo thông tin cá nhân nếu bạn chưa sửa tay. Có thể bấm <strong>Sao chép</strong> để dán nhanh vào hộp thoại lưu PDF/JSON.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;padding-bottom:20px;">
+          <button type="button" class="btn btn-sm" id="btnCopyFileName">Sao chép tên file</button>
+          <button type="button" class="btn btn-sm" id="btnAutoFileName">Tự tạo lại theo cấu trúc</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <h2>
+        <span id="formTitle">2. Thêm hoạt động minh chứng</span>
+        <span style="display:flex;gap:8px;align-items:center;">
+          <span class="badge badge-sort">Tự sắp xếp theo Mục</span>
+          <span class="badge" id="totalScoreBadge">Tổng điểm: 0,0</span>
+        </span>
+      </h2>
+      <div class="grid-3">
+        <div class="field"><label>Mục *</label><input type="text" id="actMuc" placeholder="VD: 1.2.2, 3.1.1, 4.2.3..." /></div>
+        <div class="field"><label>Vai trò + Điểm *</label><input type="text" id="actRole" placeholder="VD: Khán giả: 2,0 điểm" /></div>
+        <div class="field"><label>STT trong danh sách</label><input type="text" id="actStt" placeholder="VD: 339" /></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="field">
+          <label>Tên chương trình + Đơn vị / CLB tổ chức * (tách bằng dấu + hoặc xuống dòng)</label>
+          <textarea id="actName" placeholder="VD: QUYÊN GÓP NẮNG + CLB CTXH TRƯỜNG DƯỢC"></textarea>
+          <div class="hint-note">Phần trước dấu <strong>+</strong> sẽ <strong>in đậm nghiêng</strong>, phần CLB/đơn vị sau dấu <strong>+</strong> sẽ <strong>in thường (nghiêng)</strong>.</div>
+        </div>
+        <div class="field">
+          <label>Tên hiển thị của danh sách minh chứng</label>
+          <textarea id="actLinkTitle" placeholder="VD: CTXH - 4.2.3 - QUYÊN GÓP NẮNG"></textarea>
+          <label style="margin-top:8px;">Link danh sách minh chứng (tùy chọn)</label>
+          <input type="url" id="actLinkUrl" placeholder="https://..." />
+          <div class="hint-note">Hiển thị ở cột cuối kèm STT trong danh sách.</div>
+        </div>
+      </div>
+
+      <div class="evidence-box" id="pasteZone" tabindex="0">
+        <div class="field">
+          <label style="font-size:13px;font-weight:700;">Ảnh minh chứng (chọn file hoặc bấm Ctrl+V dán ảnh chụp màn hình)</label>
+          <input type="file" id="imageInput" accept="image/*" />
+          <div class="hint-note">Hỗ trợ dán trực tiếp ảnh chụp màn hình (<code>Ctrl + V</code>) và cắt gọn vùng cần giữ ngay trên trình duyệt.</div>
+          <div id="imageStatus" class="hint-note"></div>
+        </div>
+
+        <img id="evidencePreview" class="evidence-preview" style="display:none;" alt="Xem trước minh chứng" />
+        <div class="preview-actions" id="previewActions" style="display:none;">
+          <button type="button" class="btn btn-sm btn-primary" id="btnOpenCrop">Cắt ảnh cho gọn</button>
+          <button type="button" class="btn btn-sm" id="btnResetOriginal">Khôi phục ảnh gốc</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btnRemoveImage">Xóa ảnh</button>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:8px;">
+        <button class="btn btn-success" id="btnSaveAct">Lưu hoạt động</button>
+        <button class="btn" id="btnCancelEdit" style="display:none;">Hủy sửa</button>
+      </div>
+    </section>
+
+    <section class="preview-sheet" id="printArea">
+      <div class="student-box">
+        <div><span class="label">Họ và tên:</span> <span id="outName">...</span></div>
+        <div><span class="label">MSSV:</span> <span id="outMssv">...</span></div>
+        <div><span class="label">Lớp:</span> <span id="outClass">...</span></div>
+        <div><span class="label">Tổ:</span> <span id="outGroup">...</span></div>
+      </div>
+
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th class="col-muc">Mục</th>
+            <th class="col-ten">Tên Chương trình + Đơn vị/ CLB tổ chức</th>
+            <th class="col-vaitro">Vai trò + Điểm</th>
+            <th class="col-anh">Ảnh minh chứng</th>
+            <th class="col-link">Link danh sách minh chứng<br>(kèm số thứ tự trong danh sách)</th>
+          </tr>
+        </thead>
+        <tbody id="reportBody">
+          <tr><td colspan="5" style="text-align:center;color:#6b7280;padding:24px;font-style:italic;">Chưa có hoạt động nào.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- Modal cắt ảnh minh chứng -->
+  <div class="crop-backdrop" id="cropModal" role="dialog" aria-modal="true" aria-label="Cắt ảnh minh chứng">
+    <div class="crop-modal">
+      <div class="crop-header">
+        <h3>Cắt ảnh minh chứng (kéo khung hoặc kéo góc dưới phải)</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseCrop">Đóng</button>
+      </div>
+      <div class="crop-body">
+        <div class="crop-stage" id="cropStage">
+          <img id="cropImage" alt="Ảnh cần cắt" />
+          <div class="crop-box" id="cropBox">
+            <div class="crop-handle" id="cropHandle" title="Kéo để đổi kích thước"></div>
+          </div>
+        </div>
+      </div>
+      <div class="crop-footer">
+        <span class="hint-note" id="cropDims">Đang tải khung cắt...</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-sm" id="btnCropFull">Chọn toàn bộ</button>
+          <button type="button" class="btn btn-sm btn-success" id="btnApplyCrop">Áp dụng vùng cắt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "drl_minh_chung_v1";
+    let state = { version: 1, student: { name: "", mssv: "", className: "", group: "", dob: "" }, activities: [] };
+    let editingId = null;
+    let currentImageData = "";
+    let originalImageData = "";
+
+    const stName = document.getElementById("stName");
+    const stMssv = document.getElementById("stMssv");
+    const stClass = document.getElementById("stClass");
+    const stGroup = document.getElementById("stGroup");
+    const stDob = document.getElementById("stDob");
+    const exportFileNameInput = document.getElementById("exportFileName");
+    const btnCopyFileName = document.getElementById("btnCopyFileName");
+    const btnAutoFileName = document.getElementById("btnAutoFileName");
+    let customFileNameEdited = false;
+    const actMuc = document.getElementById("actMuc");
+    const actRole = document.getElementById("actRole");
+    const actStt = document.getElementById("actStt");
+    const actName = document.getElementById("actName");
+    const actLinkTitle = document.getElementById("actLinkTitle");
+    const actLinkUrl = document.getElementById("actLinkUrl");
+    const imageInput = document.getElementById("imageInput");
+    const imageStatus = document.getElementById("imageStatus");
+    const evidencePreview = document.getElementById("evidencePreview");
+    const previewActions = document.getElementById("previewActions");
+    const btnOpenCrop = document.getElementById("btnOpenCrop");
+    const btnResetOriginal = document.getElementById("btnResetOriginal");
+    const btnRemoveImage = document.getElementById("btnRemoveImage");
+    const btnSaveAct = document.getElementById("btnSaveAct");
+    const btnCancelEdit = document.getElementById("btnCancelEdit");
+    const formTitle = document.getElementById("formTitle");
+    const totalScoreBadge = document.getElementById("totalScoreBadge");
+    const reportBody = document.getElementById("reportBody");
+
+    // Crop controls
+    const cropModal = document.getElementById("cropModal");
+    const cropStage = document.getElementById("cropStage");
+    const cropImage = document.getElementById("cropImage");
+    const cropBox = document.getElementById("cropBox");
+    const cropHandle = document.getElementById("cropHandle");
+    const cropDims = document.getElementById("cropDims");
+    const btnCloseCrop = document.getElementById("btnCloseCrop");
+    const btnCropFull = document.getElementById("btnCropFull");
+    const btnApplyCrop = document.getElementById("btnApplyCrop");
+
+    let cropRect = { x: 0, y: 0, w: 100, h: 100 };
+    let cropDrag = null;
+
+    function compareMuc(a, b) {
+      const parse = s => String(s || "").trim().split(".").map(p => (isNaN(parseInt(p, 10)) ? p.toLowerCase() : parseInt(p, 10)));
+      const pa = parse(a), pb = parse(b), len = Math.max(pa.length, pb.length);
+      for (let i = 0; i < len; i++) {
+        if (i >= pa.length) return -1;
+        if (i >= pb.length) return 1;
+        if (pa[i] === pb[i]) continue;
+        if (typeof pa[i] === "number" && typeof pb[i] === "number") return pa[i] - pb[i];
+        return String(pa[i]).localeCompare(String(pb[i]), "vi");
+      }
+      return 0;
+    }
+
+    function sortActivities() { state.activities.sort((a, b) => compareMuc(a.muc, b.muc)); }
+    function escapeHtml(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function extractScore(t) { const m = (t || "").replace(",", ".").match(/(\d+(?:\.\d+)?)\s*điểm/i) || (t || "").replace(",", ".").match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; }
+
+    function formatActivityNameHtml(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return "";
+      const plusIdx = text.indexOf("+");
+      if (plusIdx !== -1) {
+        const actPart = text.slice(0, plusIdx).trim();
+        const clubPart = text.slice(plusIdx + 1).trim();
+        const actHtml = `<span class="activity-name">${escapeHtml(actPart).replace(/\n/g, "<br>")}</span>`;
+        const clubHtml = clubPart ? ` <span class="club-name">+ ${escapeHtml(clubPart).replace(/\n/g, "<br>")}</span>` : "";
+        return actHtml + clubHtml;
+      }
+      const lines = text.split(/\n+/);
+      if (lines.length > 1) {
+        const actHtml = `<span class="activity-name">${escapeHtml(lines[0].trim())}</span>`;
+        const clubHtml = `<br><span class="club-name">${escapeHtml(lines.slice(1).join("\n").trim()).replace(/\n/g, "<br>")}</span>`;
+        return actHtml + clubHtml;
+      }
+      return `<span class="activity-name">${escapeHtml(text)}</span>`;
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch { alert("Bộ nhớ trình duyệt đã đầy! Hãy Export JSON để sao lưu."); }
+    }
+
+    function sanitizeFilePart(s) {
+      return String(s || "").trim().replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ");
+    }
+
+    function buildDefaultFileName() {
+      const s = state.student || {};
+      const parts = [
+        sanitizeFilePart(s.group),
+        sanitizeFilePart(s.mssv),
+        sanitizeFilePart(s.name),
+        sanitizeFilePart(s.className),
+        sanitizeFilePart((s.dob || "").replace(/[/-]/g, ""))
+      ].filter(Boolean);
+      return parts.length ? parts.join("-") : "31-511236423-Mã Minh Thành-D23-01042005";
+    }
+
+    function syncFileNameInput(force = false) {
+      if (!exportFileNameInput) return;
+      if (force || !customFileNameEdited || !exportFileNameInput.value.trim()) {
+        exportFileNameInput.value = buildDefaultFileName();
+      }
+      document.title = exportFileNameInput.value.trim() || "Tổng Hợp Minh Chứng Điểm Rèn Luyện";
+    }
+
+    function renderHeader() {
+      document.getElementById("outName").textContent = state.student.name || "...";
+      document.getElementById("outMssv").textContent = state.student.mssv || "...";
+      document.getElementById("outClass").textContent = state.student.className || "...";
+      document.getElementById("outGroup").textContent = state.student.group || "...";
+    }
+
+    function syncPreviewUI() {
+      if (currentImageData) {
+        evidencePreview.src = currentImageData;
+        evidencePreview.style.display = "block";
+        previewActions.style.display = "flex";
+        btnResetOriginal.style.display = (originalImageData && originalImageData !== currentImageData) ? "inline-flex" : "none";
+      } else {
+        evidencePreview.src = "";
+        evidencePreview.style.display = "none";
+        previewActions.style.display = "none";
+      }
+    }
+
+    function render() {
+      renderHeader();
+      sortActivities();
+      const total = state.activities.reduce((sum, a) => sum + extractScore(a.role), 0);
+      totalScoreBadge.textContent = "Tổng điểm: " + total.toFixed(1).replace(".", ",");
+      if (!state.activities.length) {
+        reportBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#6b7280;padding:24px;font-style:italic;">Chưa có hoạt động nào.</td></tr>`;
+        return;
+      }
+      reportBody.innerHTML = state.activities.map(a => {
+        const title = (a.linkTitle !== undefined ? a.linkTitle : a.link || "").trim();
+        const url = (a.linkUrl || "").trim();
+        const titleHtml = escapeHtml(title).replace(/\n/g, "<br>");
+        const linkBlock = title
+          ? (url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${titleHtml}</a>` : `<span class="fake-link">${titleHtml}</span>`)
+          : (url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>` : "");
+        const sttHtml = a.stt ? `<div class="stt-line">STT: ${escapeHtml(a.stt)}</div>` : "";
+        const imgHtml = a.image ? `<img src="${a.image}" alt="Minh chứng" />` : `<span style="color:#9ca3af;font-style:italic;">(Chưa có ảnh)</span>`;
+        return `<tr>
+          <td class="col-muc">${escapeHtml(a.muc)}</td>
+          <td class="col-ten">${formatActivityNameHtml(a.name)}</td>
+          <td class="col-vaitro">${escapeHtml(a.role).replace(/\n/g, "<br>")}<div class="row-actions no-print"><button class="btn btn-sm" onclick="editActivity('${a.id}')">Sửa</button><button class="btn btn-sm btn-danger" onclick="deleteActivity('${a.id}')">Xóa</button></div></td>
+          <td class="col-anh">${imgHtml}</td>
+          <td class="col-link">${linkBlock}${sttHtml}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function loadState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (parsed && parsed.student && Array.isArray(parsed.activities)) state = parsed;
+      } catch {}
+      stName.value = state.student.name || "";
+      stMssv.value = state.student.mssv || "";
+      stClass.value = state.student.className || "";
+      stGroup.value = state.student.group || "";
+      stDob.value = state.student.dob || "";
+      customFileNameEdited = Boolean(state.customFileName);
+      exportFileNameInput.value = state.customFileName || buildDefaultFileName();
+      document.title = exportFileNameInput.value.trim() || "Tổng Hợp Minh Chứng Điểm Rèn Luyện";
+      render();
+    }
+
+    [stName, stMssv, stClass, stGroup, stDob].forEach(el => el.addEventListener("input", () => {
+      state.student = {
+        name: stName.value.trim(),
+        mssv: stMssv.value.trim(),
+        className: stClass.value.trim(),
+        group: stGroup.value.trim(),
+        dob: stDob.value.trim()
+      };
+      syncFileNameInput(false);
+      saveState(); renderHeader();
+    }));
+
+    exportFileNameInput.addEventListener("input", () => {
+      customFileNameEdited = true;
+      state.customFileName = exportFileNameInput.value.trim();
+      document.title = state.customFileName || "Tổng Hợp Minh Chứng Điểm Rèn Luyện";
+      saveState();
+    });
+
+    btnAutoFileName.addEventListener("click", () => {
+      customFileNameEdited = false;
+      delete state.customFileName;
+      syncFileNameInput(true);
+      saveState();
+    });
+
+    btnCopyFileName.addEventListener("click", async () => {
+      const val = (exportFileNameInput.value || buildDefaultFileName()).trim();
+      try {
+        await navigator.clipboard.writeText(val);
+        btnCopyFileName.textContent = "Đã sao chép!";
+        setTimeout(() => { btnCopyFileName.textContent = "Sao chép tên file"; }, 1500);
+      } catch {
+        exportFileNameInput.select();
+        document.execCommand("copy");
+      }
+    });
+
+    window.addEventListener("beforeprint", () => {
+      document.title = (exportFileNameInput.value || buildDefaultFileName()).trim();
+    });
+
+    function resetForm() {
+      editingId = null; currentImageData = ""; originalImageData = "";
+      [actMuc, actRole, actStt, actName, actLinkTitle, actLinkUrl, imageInput].forEach(el => el.value = "");
+      imageStatus.textContent = "";
+      syncPreviewUI();
+      formTitle.textContent = "2. Thêm hoạt động minh chứng"; btnSaveAct.textContent = "Lưu hoạt động"; btnCancelEdit.style.display = "none";
+    }
+
+    btnSaveAct.addEventListener("click", () => {
+      const muc = actMuc.value.trim(), name = actName.value.trim(), role = actRole.value.trim();
+      if (!muc || !name) return alert("Vui lòng nhập Mục và Tên chương trình!");
+      const item = {
+        id: editingId || String(Date.now()),
+        muc, name, role,
+        stt: actStt.value.trim(),
+        linkTitle: actLinkTitle.value.trim(),
+        linkUrl: actLinkUrl.value.trim(),
+        image: currentImageData,
+        originalImage: originalImageData || currentImageData
+      };
+      if (editingId) {
+        const idx = state.activities.findIndex(x => x.id === editingId);
+        if (idx >= 0) state.activities[idx] = item;
+      } else state.activities.push(item);
+      sortActivities(); saveState(); render(); resetForm();
+    });
+    btnCancelEdit.addEventListener("click", resetForm);
+
+    window.editActivity = id => {
+      const item = state.activities.find(x => x.id === id); if (!item) return;
+      editingId = item.id; actMuc.value = item.muc; actName.value = item.name; actRole.value = item.role; actStt.value = item.stt;
+      actLinkTitle.value = item.linkTitle !== undefined ? item.linkTitle : (item.link || "");
+      actLinkUrl.value = item.linkUrl || "";
+      currentImageData = item.image || "";
+      originalImageData = item.originalImage || item.image || "";
+      imageStatus.textContent = currentImageData ? "Đang dùng ảnh đã lưu. Có thể bấm 'Cắt ảnh cho gọn'." : "";
+      syncPreviewUI();
+      formTitle.textContent = "2. Đang sửa hoạt động: " + item.muc; btnSaveAct.textContent = "Cập nhật"; btnCancelEdit.style.display = "inline-flex";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteActivity = id => {
+      if (!confirm("Xóa hoạt động này?")) return;
+      state.activities = state.activities.filter(x => x.id !== id);
+      saveState(); render();
+    };
+
+    function setImageFromBlob(blob, sourceLabel) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = img.width > 1400 ? 1400 / img.width : 1;
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL("image/jpeg", 0.88);
+          currentImageData = dataUrl;
+          originalImageData = dataUrl;
+          syncPreviewUI();
+          if (sourceLabel) imageStatus.textContent = sourceLabel;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(blob);
+    }
+
+    imageInput.addEventListener("change", e => {
+      const file = e.target.files[0]; if (!file) return;
+      setImageFromBlob(file, "Đã tải ảnh minh chứng. Bấm 'Cắt ảnh cho gọn' nếu cần.");
+    });
+
+    document.addEventListener("paste", e => {
+      const items = (e.clipboardData && e.clipboardData.items) || [];
+      for (const item of items) {
+        if (item.type && item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (file) {
+            setImageFromBlob(file, "Đã dán ảnh từ clipboard (Ctrl+V). Bấm 'Cắt ảnh cho gọn' nếu cần.");
+            break;
+          }
+        }
+      }
+    });
+
+    btnResetOriginal.addEventListener("click", () => {
+      if (!originalImageData) return;
+      currentImageData = originalImageData;
+      syncPreviewUI();
+      imageStatus.textContent = "Đã khôi phục ảnh gốc.";
+    });
+
+    btnRemoveImage.addEventListener("click", () => {
+      currentImageData = "";
+      originalImageData = "";
+      imageInput.value = "";
+      syncPreviewUI();
+      imageStatus.textContent = "Đã xóa ảnh minh chứng.";
+    });
+
+    // Crop modal logic
+    function renderCropBox() {
+      cropBox.style.left = cropRect.x + "px";
+      cropBox.style.top = cropRect.y + "px";
+      cropBox.style.width = cropRect.w + "px";
+      cropBox.style.height = cropRect.h + "px";
+      const imgW = cropImage.clientWidth || 1;
+      const imgH = cropImage.clientHeight || 1;
+      const natW = cropImage.naturalWidth || imgW;
+      const natH = cropImage.naturalHeight || imgH;
+      const outW = Math.round((cropRect.w / imgW) * natW);
+      const outH = Math.round((cropRect.h / imgH) * natH);
+      cropDims.textContent = `Vùng cắt: ${outW} × ${outH} px`;
+    }
+
+    function setFullCropBox() {
+      const w = cropImage.clientWidth;
+      const h = cropImage.clientHeight;
+      const padX = Math.round(w * 0.04);
+      const padY = Math.round(h * 0.04);
+      cropRect = { x: padX, y: padY, w: Math.max(24, w - padX * 2), h: Math.max(24, h - padY * 2) };
+      renderCropBox();
+    }
+
+    btnOpenCrop.addEventListener("click", () => {
+      if (!currentImageData) return;
+      cropImage.onload = () => setFullCropBox();
+      cropImage.src = currentImageData;
+      cropModal.classList.add("open");
+      if (cropImage.complete && cropImage.naturalWidth) setTimeout(setFullCropBox, 30);
+    });
+
+    btnCloseCrop.addEventListener("click", () => cropModal.classList.remove("open"));
+    btnCropFull.addEventListener("click", setFullCropBox);
+
+    function startDrag(mode, e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const pt = e.touches ? e.touches[0] : e;
+      cropDrag = { mode, startX: pt.clientX, startY: pt.clientY, startRect: { ...cropRect } };
+    }
+
+    cropBox.addEventListener("mousedown", e => startDrag("move", e));
+    cropBox.addEventListener("touchstart", e => startDrag("move", e), { passive: false });
+    cropHandle.addEventListener("mousedown", e => startDrag("resize", e));
+    cropHandle.addEventListener("touchstart", e => startDrag("resize", e), { passive: false });
+
+    function onDragMove(e) {
+      if (!cropDrag) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const dx = pt.clientX - cropDrag.startX;
+      const dy = pt.clientY - cropDrag.startY;
+      const maxW = cropImage.clientWidth;
+      const maxH = cropImage.clientHeight;
+      const minSize = 24;
+
+      if (cropDrag.mode === "move") {
+        let x = cropDrag.startRect.x + dx;
+        let y = cropDrag.startRect.y + dy;
+        x = Math.max(0, Math.min(maxW - cropDrag.startRect.w, x));
+        y = Math.max(0, Math.min(maxH - cropDrag.startRect.h, y));
+        cropRect = { ...cropDrag.startRect, x, y };
+      } else {
+        let w = Math.max(minSize, Math.min(maxW - cropDrag.startRect.x, cropDrag.startRect.w + dx));
+        let h = Math.max(minSize, Math.min(maxH - cropDrag.startRect.y, cropDrag.startRect.h + dy));
+        cropRect = { ...cropDrag.startRect, w, h };
+      }
+      renderCropBox();
+    }
+
+    function endDrag() { cropDrag = null; }
+
+    window.addEventListener("mousemove", onDragMove);
+    window.addEventListener("touchmove", onDragMove, { passive: false });
+    window.addEventListener("mouseup", endDrag);
+    window.addEventListener("touchend", endDrag);
+
+    btnApplyCrop.addEventListener("click", () => {
+      const dispW = cropImage.clientWidth || 1;
+      const dispH = cropImage.clientHeight || 1;
+      const scaleX = cropImage.naturalWidth / dispW;
+      const scaleY = cropImage.naturalHeight / dispH;
+
+      const sx = Math.max(0, Math.round(cropRect.x * scaleX));
+      const sy = Math.max(0, Math.round(cropRect.y * scaleY));
+      const sw = Math.max(1, Math.min(cropImage.naturalWidth - sx, Math.round(cropRect.w * scaleX)));
+      const sh = Math.max(1, Math.min(cropImage.naturalHeight - sy, Math.round(cropRect.h * scaleY)));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = sw;
+      canvas.height = sh;
+      canvas.getContext("2d").drawImage(cropImage, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      currentImageData = canvas.toDataURL("image/jpeg", 0.9);
+      syncPreviewUI();
+      imageStatus.textContent = `Đã cắt ảnh còn ${sw} × ${sh} px.`;
+      cropModal.classList.remove("open");
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      sortActivities();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `${(exportFileNameInput.value || buildDefaultFileName()).trim()}.json`; a.click(); URL.revokeObjectURL(url);
+    });
+
+    const importJsonInput = document.getElementById("importJsonInput");
+    document.getElementById("btnImportJson").addEventListener("click", () => importJsonInput.click());
+    importJsonInput.addEventListener("change", e => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const p = JSON.parse(ev.target.result);
+          if (!p || !p.student || !Array.isArray(p.activities)) throw 0;
+          state = p; sortActivities(); saveState(); loadState(); alert("Khôi phục thành công!");
+        } catch { alert("File JSON không hợp lệ!"); }
+        importJsonInput.value = "";
+      };
+      r.readAsText(file);
+    });
+
+    document.getElementById("btnClearAll").addEventListener("click", () => {
+      if (!confirm("Xóa toàn bộ dữ liệu trên trình duyệt?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = { version: 1, student: { name: "", mssv: "", className: "", group: "", dob: "" }, activities: [] }; customFileNameEdited = false;
+      resetForm(); loadState();
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
